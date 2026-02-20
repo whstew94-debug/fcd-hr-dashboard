@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FC Dallas — HR Command Center</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#c8102e;--red-h:#e01232;--red-s:rgba(200,16,46,.12);--red-b:rgba(200,16,46,.35);
+  --navy:#1a2654;--navy-h:#1e2d63;--navy-s:rgba(26,38,84,.15);--navy-b:rgba(26,38,84,.4);
+  --bg:#0c1020;--surf:#111827;--elev:#1a2140;--over:#1f2850;--hov:rgba(255,255,255,.04);
+  --sb-bg:#0f1730;--sb-active:rgba(200,16,46,.18);--sb-hover:rgba(255,255,255,.05);
+  --b0:rgba(255,255,255,.06);--b1:rgba(255,255,255,.10);--b2:rgba(255,255,255,.18);
+  --t1:#e8edf5;--t2:#8b96b0;--t3:#3d4a66;
+  --gfg:#3fb950;--gs:rgba(63,185,80,.15);--gb:rgba(63,185,80,.25);
+  --yfg:#d29922;--ys:rgba(210,153,34,.15);--yb:rgba(210,153,34,.25);
+  --bfg:#58a6ff;--bs:rgba(88,166,255,.15);--bb:rgba(88,166,255,.25);
+  --pfg:#c084fc;--ps:rgba(192,132,252,.15);--pb:rgba(192,132,252,.25);
+  --rfg:#f85149;--rs:rgba(248,81,73,.15);--rb:rgba(248,81,73,.25);
+  --sw:248px;--sc:62px;
+  --sh-sm:0 1px 3px rgba(0,0,0,.5);--sh-md:0 4px 20px rgba(0,0,0,.6);--sh-lg:0 12px 48px rgba(0,0,0,.7);
+  --sh-red:0 4px 20px rgba(200,16,46,.3);--sh-navy:0 4px 20px rgba(26,38,84,.5);
+  --r-sm:5px;--r-md:8px;--r-lg:12px;--r-xl:16px;--r-p:999px;
+  --tf:110ms ease;--tb:180ms ease;--ts:300ms cubic-bezier(.4,0,.2,1);
+}
+[data-theme="light"]{
+  --bg:#f0f3fa;--surf:#ffffff;--elev:#eaf0fb;--over:#dde6f7;--hov:rgba(26,38,84,.04);
+  --sb-bg:#1a2654;--sb-active:rgba(200,16,46,.22);--sb-hover:rgba(255,255,255,.08);
+  --b0:rgba(26,38,84,.07);--b1:rgba(26,38,84,.12);--b2:rgba(26,38,84,.22);
+  --t1:#0d1225;--t2:#3a4a72;--t3:#8fa0c8;
+  --red-s:rgba(200,16,46,.08);--navy-s:rgba(26,38,84,.07);
+  --sh-sm:0 1px 3px rgba(0,0,0,.08);--sh-md:0 4px 16px rgba(0,0,0,.10);--sh-lg:0 12px 40px rgba(0,0,0,.14);
+  --sh-red:0 4px 16px rgba(200,16,46,.2);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:14px;-webkit-font-smoothing:antialiased}
+body{font-family:'Inter',-apple-system,sans-serif;background:var(--bg);color:var(--t1);min-height:100vh;overflow-x:hidden;transition:background var(--ts),color var(--ts)}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--b1);border-radius:var(--r-p)}
+::-webkit-scrollbar-thumb:hover{background:var(--b2)}
+.app-shell{display:flex;height:100vh;overflow:hidden}
+
+/* ── SIDEBAR ── */
+.sidebar{width:var(--sw);background:var(--sb-bg);border-right:1px solid rgba(200,16,46,.2);display:flex;flex-direction:column;flex-shrink:0;transition:width var(--ts);overflow:hidden;z-index:100;position:relative}
+.sidebar::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--red),var(--navy));z-index:1}
+.sidebar.collapsed{width:var(--sc)}
+
+/* jersey stripe accent behind logo */
+.sb-stripe{position:absolute;top:0;left:0;right:0;height:80px;overflow:hidden;pointer-events:none}
+.sb-stripe::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(200,16,46,.08) 0px,rgba(200,16,46,.08) 12px,transparent 12px,transparent 20px)}
+
+.sb-logo{display:flex;align-items:center;gap:11px;padding:16px 13px 14px;border-bottom:1px solid rgba(200,16,46,.2);min-height:72px;position:relative;z-index:2}
+.sb-crest-wrap{position:relative;flex-shrink:0}
+.sb-crest-wrap img{width:36px;height:36px;object-fit:contain;filter:drop-shadow(0 0 10px rgba(200,16,46,.6)) drop-shadow(0 0 4px rgba(200,16,46,.4))}
+.sb-logo-text{overflow:hidden;white-space:nowrap;transition:opacity var(--tb)}
+.sidebar.collapsed .sb-logo-text{opacity:0;pointer-events:none}
+.sb-title{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;color:#fff;line-height:1;text-shadow:0 0 20px rgba(200,16,46,.5)}
+.sb-sub{font-size:9px;color:rgba(255,255,255,.4);letter-spacing:2px;text-transform:uppercase;margin-top:2px}
+.sb-year{display:inline-block;font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:2px;color:rgba(200,16,46,.8);margin-top:3px}
+
+.sb-section{font-size:9px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:rgba(255,255,255,.22);padding:14px 13px 4px;white-space:nowrap;transition:opacity var(--tb)}
+.sidebar.collapsed .sb-section{opacity:0}
+.sb-nav{flex:1;overflow-y:auto;overflow-x:hidden;padding:6px 7px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 8px;border-radius:var(--r-md);color:rgba(255,255,255,.5);font-size:12.5px;font-weight:500;cursor:pointer;transition:background var(--tf),color var(--tf),box-shadow var(--tf);white-space:nowrap;position:relative;margin-bottom:1px;user-select:none}
+.nav-item:hover{background:var(--sb-hover);color:rgba(255,255,255,.85)}
+.nav-item.active{background:var(--sb-active);color:#fff;border:1px solid rgba(200,16,46,.3);box-shadow:inset 3px 0 0 var(--red),0 0 12px rgba(200,16,46,.15)}
+.nav-icon{font-size:15px;flex-shrink:0;width:20px;text-align:center}
+.nav-label{flex:1;overflow:hidden;transition:opacity var(--tb)}
+.sidebar.collapsed .nav-label{opacity:0}
+.nav-badge{background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:var(--r-p);min-width:17px;text-align:center;line-height:15px;height:15px;transition:opacity var(--tb)}
+.sidebar.collapsed .nav-badge{opacity:0}
+.sidebar.collapsed .nav-item::after{content:attr(data-tooltip);position:absolute;left:calc(var(--sc) + 8px);background:#1a2654;border:1px solid rgba(200,16,46,.4);color:#fff;font-size:12px;font-weight:500;padding:5px 11px;border-radius:var(--r-md);white-space:nowrap;pointer-events:none;opacity:0;box-shadow:var(--sh-md);z-index:999;transition:opacity var(--tf)}
+.sidebar.collapsed .nav-item:hover::after{opacity:1}
+.sb-footer{padding:10px 7px 12px;border-top:1px solid rgba(200,16,46,.15)}
+.sb-stadium{overflow:hidden;white-space:nowrap;transition:opacity var(--tb);margin-bottom:8px;padding:6px 8px}
+.sidebar.collapsed .sb-stadium{opacity:0}
+.sb-stadium-text{font-size:9px;color:rgba(255,255,255,.25);letter-spacing:1.2px;text-transform:uppercase}
+.sb-toggle{display:flex;align-items:center;justify-content:center;width:100%;padding:7px;border-radius:var(--r-md);background:transparent;border:1px solid rgba(200,16,46,.25);color:rgba(255,255,255,.4);cursor:pointer;transition:all var(--tf);font-size:12px}
+.sb-toggle:hover{background:rgba(200,16,46,.1);color:rgba(255,255,255,.8);border-color:rgba(200,16,46,.5)}
+
+/* ── MAIN ── */
+.main-area{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:0 22px;height:56px;background:var(--navy);border-bottom:3px solid var(--red);flex-shrink:0;gap:12px;position:relative}
+[data-theme="light"] .topbar{background:var(--navy)}
+.topbar-left{display:flex;align-items:center;gap:14px}
+.topbar-crest{width:28px;height:28px;object-fit:contain;filter:drop-shadow(0 0 6px rgba(200,16,46,.5))}
+.topbar-title{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;color:#fff}
+.topbar-divider{width:1px;height:18px;background:rgba(255,255,255,.15)}
+.topbar-sub{font-size:11px;color:rgba(255,255,255,.45);font-weight:500;letter-spacing:.5px}
+.topbar-right{display:flex;align-items:center;gap:9px}
+.topbar-clock{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:rgba(255,255,255,.5);letter-spacing:.5px}
+.live-pill{display:flex;align-items:center;gap:4px;background:rgba(200,16,46,.2);border:1px solid rgba(200,16,46,.4);border-radius:var(--r-p);padding:3px 9px;font-size:9px;font-weight:700;letter-spacing:1.8px;color:#fff;text-transform:uppercase}
+.live-dot{width:5px;height:5px;background:var(--red);border-radius:50%;animation:blink 1.5s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.icon-btn{position:relative;display:flex;align-items:center;justify-content:center;width:33px;height:33px;border-radius:var(--r-md);border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:rgba(255,255,255,.6);font-size:15px;cursor:pointer;transition:all var(--tf)}
+.icon-btn:hover{background:rgba(200,16,46,.2);color:#fff;border-color:rgba(200,16,46,.5)}
+.icon-btn .bdot{position:absolute;top:5px;right:5px;width:7px;height:7px;background:var(--red);border-radius:50%;border:1.5px solid var(--navy)}
+.theme-btn{display:flex;align-items:center;gap:5px;padding:5px 11px;border-radius:var(--r-md);border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:rgba(255,255,255,.65);font-size:11px;font-weight:600;cursor:pointer;transition:all var(--tf);white-space:nowrap;letter-spacing:.3px}
+.theme-btn:hover{background:rgba(255,255,255,.1);color:#fff}
+
+/* ── CONTENT ── */
+.content-scroll{flex:1;overflow-y:auto;overflow-x:hidden}
+.content-inner{padding:22px;max-width:1400px}
+.panel{display:none;animation:fadeUp .16s ease}
+.panel.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── GRIDS ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.g-main{display:grid;grid-template-columns:1fr 320px;gap:18px}
+@media(max-width:1100px){.g-main,.g2{grid-template-columns:1fr}}
+
+/* ── OVERVIEW HERO ── */
+.ov-hero{position:relative;background:linear-gradient(135deg,var(--navy) 0%,#0f1730 60%,rgba(200,16,46,.15) 100%);border:1px solid rgba(200,16,46,.25);border-radius:var(--r-xl);padding:22px 24px 18px;margin-bottom:20px;overflow:hidden}
+.ov-hero::before{content:'';position:absolute;top:-20px;right:-20px;width:200px;height:200px;background:radial-gradient(circle,rgba(200,16,46,.12) 0%,transparent 70%);pointer-events:none}
+.ov-hero-stripe{position:absolute;bottom:0;left:0;right:0;height:4px;background:repeating-linear-gradient(90deg,var(--red) 0,var(--red) 18px,var(--navy) 18px,var(--navy) 36px)}
+.ov-hero-title{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:3px;color:#fff;margin-bottom:3px}
+.ov-hero-sub{font-size:11px;color:rgba(255,255,255,.45);letter-spacing:.5px}
+.ov-bull{position:absolute;right:24px;top:50%;transform:translateY(-50%);opacity:.06;width:120px;height:120px;pointer-events:none}
+
+/* ── KPI ── */
+.kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px}
+@media(max-width:1100px){.kpi-row{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:650px){.kpi-row{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--surf);border:1px solid var(--b0);border-left:3px solid var(--red);border-radius:var(--r-lg);padding:14px 16px;transition:border-color var(--tf),box-shadow var(--tf);position:relative;overflow:hidden}
+.kpi::after{content:'';position:absolute;top:0;right:0;width:50px;height:50px;background:radial-gradient(circle at top right,var(--red-s),transparent 70%);pointer-events:none}
+.kpi:hover{border-color:var(--b1);box-shadow:var(--sh-red)}
+.kpi-lbl{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--t2);margin-bottom:7px}
+.kpi-val{font-size:28px;font-weight:800;line-height:1;color:var(--t1);margin-bottom:2px;font-variant-numeric:tabular-nums;font-family:'Bebas Neue',sans-serif;letter-spacing:1px}
+.kpi-val.red{color:var(--red)}.kpi-val.green{color:var(--gfg)}.kpi-val.blue{color:var(--bfg)}.kpi-val.yellow{color:var(--yfg)}.kpi-val.navy{color:#6a8fd8}
+.kpi-sub{font-size:10px;color:var(--t3)}
+
+/* ── CARDS ── */
+.card{background:var(--surf);border:1px solid var(--b0);border-radius:var(--r-lg);overflow:hidden;transition:border-color var(--tf)}
+.card:hover{border-color:var(--b1)}
+.card+.card{margin-top:18px}
+.card-head{display:flex;align-items:center;justify-content:space-between;padding:13px 18px;border-bottom:1px solid var(--b0);gap:10px;background:linear-gradient(90deg,var(--elev),var(--surf))}
+.card-title{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--t1);letter-spacing:.2px}
+.card-icon{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:var(--r-sm);background:linear-gradient(135deg,var(--red),#9b0d22);font-size:13px;flex-shrink:0;box-shadow:0 2px 8px rgba(200,16,46,.35)}
+.card-actions{display:flex;align-items:center;gap:8px}
+.card-link{font-size:11px;color:var(--t3);cursor:pointer;transition:color var(--tf);white-space:nowrap;text-decoration:none}
+.card-link:hover{color:var(--red)}
+.card-body{padding:18px}
+.card-body-sm{padding:10px 16px}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 13px;border-radius:var(--r-md);font-size:11.5px;font-weight:700;border:none;cursor:pointer;transition:all var(--tf);white-space:nowrap;line-height:1;letter-spacing:.3px}
+.btn-primary{background:linear-gradient(135deg,var(--red),#9b0d22);color:#fff;box-shadow:0 2px 8px rgba(200,16,46,.3)}
+.btn-primary:hover{background:linear-gradient(135deg,var(--red-h),var(--red));box-shadow:0 4px 14px rgba(200,16,46,.45)}
+.btn-navy{background:linear-gradient(135deg,var(--navy),#121c42);color:#fff;box-shadow:var(--sh-navy)}
+.btn-navy:hover{background:linear-gradient(135deg,var(--navy-h),var(--navy));box-shadow:0 4px 14px rgba(26,38,84,.6)}
+.btn-secondary{background:var(--elev);color:var(--t1);border:1px solid var(--b1)}
+.btn-secondary:hover{background:var(--over);border-color:var(--b2)}
+.btn-ghost{background:transparent;color:var(--t2);border:1px solid var(--b1);font-size:10.5px;padding:3px 8px}
+.btn-ghost:hover{color:var(--red);border-color:var(--red-b);background:var(--red-s)}
+.btn-sm{padding:5px 10px;font-size:10.5px}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;font-size:9.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:2px 7px;border-radius:var(--r-p);border:1px solid transparent;white-space:nowrap}
+.badge-high{background:var(--rs);color:var(--rfg);border-color:var(--rb)}
+.badge-medium{background:var(--ys);color:var(--yfg);border-color:var(--yb)}
+.badge-low{background:var(--bs);color:var(--bfg);border-color:var(--bb)}
+.badge-neutral{background:var(--elev);color:var(--t2);border-color:var(--b1)}
+.badge-date{background:var(--navy-s);color:var(--t2);border-color:var(--navy-b)}
+.chip{display:inline-flex;align-items:center;font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:var(--r-p);border:1px solid transparent;letter-spacing:.3px}
+.chip-applied,.chip-planning{background:var(--bs);color:var(--bfg);border-color:var(--bb)}
+.chip-screening,.chip-inprogress{background:var(--ys);color:var(--yfg);border-color:var(--yb)}
+.chip-interview,.chip-review{background:var(--ps);color:var(--pfg);border-color:var(--pb)}
+.chip-offer,.chip-complete{background:var(--gs);color:var(--gfg);border-color:var(--gb)}
+
+/* ── FORMS ── */
+.form-group{margin-bottom:13px}
+.form-label{display:block;font-size:10.5px;font-weight:700;color:var(--t2);margin-bottom:5px;letter-spacing:.3px;text-transform:uppercase}
+.form-control{width:100%;background:var(--elev);border:1px solid var(--b1);border-radius:var(--r-md);padding:8px 11px;font-size:13px;color:var(--t1);outline:none;transition:border-color var(--tf),box-shadow var(--tf)}
+.form-control:focus{border-color:var(--red-b);box-shadow:0 0 0 3px var(--red-s)}
+.form-control::placeholder{color:var(--t3)}
+select.form-control{cursor:pointer}
+[data-theme="dark"] select.form-control option{background:#1a2140}
+[data-theme="light"] select.form-control option{background:#fff;color:#0d1225}
+input[type="date"].form-control{color-scheme:dark}
+[data-theme="light"] input[type="date"].form-control{color-scheme:light}
+textarea.form-control{min-height:70px;resize:vertical}
+.form-row{display:flex;gap:10px}
+.form-row .form-group{flex:1}
+.search-bar{display:flex;align-items:center;gap:8px;background:var(--elev);border:1px solid var(--b1);border-radius:var(--r-md);padding:8px 11px;margin-bottom:13px}
+.search-bar:focus-within{border-color:var(--red-b);box-shadow:0 0 0 3px var(--red-s)}
+.search-bar-icon{color:var(--t3);font-size:13px;flex-shrink:0}
+.search-bar input{flex:1;background:none;border:none;outline:none;font-size:13px;color:var(--t1)}
+.search-bar input::placeholder{color:var(--t3)}
+
+/* ── TABLE ── */
+.tbl-wrap{overflow-x:auto}
+.data-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.data-tbl th{text-align:left;padding:8px 13px;font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--t2);border-bottom:2px solid var(--red-b);white-space:nowrap;cursor:pointer;user-select:none;transition:color var(--tf);background:var(--elev)}
+.data-tbl th:hover{color:var(--t1)}
+.data-tbl th.sorted{color:var(--red)}
+.data-tbl td{padding:10px 13px;border-bottom:1px solid var(--b0);vertical-align:middle}
+.data-tbl tr:last-child td{border-bottom:none}
+.data-tbl tbody tr{transition:background var(--tf)}
+.data-tbl tbody tr:hover{background:var(--hov)}
+.cell-av{display:flex;align-items:center;gap:10px}
+.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--red),var(--navy));border:2px solid rgba(200,16,46,.3);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;flex-shrink:0;font-family:'Bebas Neue',sans-serif;letter-spacing:1px}
+.av-name{font-weight:600;font-size:13px;color:var(--t1)}
+.av-sub{font-size:11px;color:var(--t2);margin-top:1px}
+
+/* ── MATCH ── */
+.next-match{background:linear-gradient(135deg,rgba(26,38,84,.6),rgba(200,16,46,.12));border:1px solid rgba(200,16,46,.3);border-radius:var(--r-lg);padding:14px 18px;margin-bottom:13px;display:flex;align-items:center;justify-content:space-between;gap:14px;position:relative;overflow:hidden}
+.next-match::before{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:repeating-linear-gradient(90deg,var(--red) 0,var(--red) 14px,var(--navy) 14px,var(--navy) 28px)}
+.nm-label{font-size:8.5px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--red);margin-bottom:5px}
+.nm-teams{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:800;color:var(--t1);font-family:'Bebas Neue',sans-serif;letter-spacing:1px}
+.nm-teams img{width:24px;height:24px;object-fit:contain}
+.nm-vs{font-size:10px;color:var(--t3);font-weight:400;font-family:'Inter',sans-serif}
+.nm-meta{font-size:11px;color:var(--t2);margin-top:4px}
+.nm-right{text-align:right;flex-shrink:0}
+.nm-val{font-size:24px;font-weight:900;color:var(--red);line-height:1;font-family:'Bebas Neue',sans-serif;letter-spacing:2px}
+.nm-lbl{font-size:8.5px;color:var(--t3);letter-spacing:1px;text-transform:uppercase;margin-top:2px}
+.match-row{display:flex;align-items:center;padding:8px 0;border-bottom:1px solid var(--b0);gap:10px}
+.match-row:last-child{border-bottom:none}
+.match-crests{display:flex;align-items:center;gap:2px;flex-shrink:0}
+.match-crest{width:18px;height:18px;object-fit:contain}
+.match-info{flex:1;min-width:0}
+.match-teams{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--t1)}
+.match-comp{font-size:10px;color:var(--t3);margin-top:1px}
+.mscore-box{text-align:right;flex-shrink:0;min-width:55px}
+.mscore{font-size:13px;font-weight:700;line-height:1;color:var(--t1);font-family:'JetBrains Mono',monospace}
+.mscore.win{color:var(--gfg)}.mscore.loss{color:var(--rfg)}.mscore.tbd{font-size:10px;color:var(--t3)}
+.mtime{font-size:10px;color:var(--t3);margin-top:2px}
+.mpill{font-size:8.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:2px 6px;border-radius:var(--r-p);flex-shrink:0}
+.mpill-final{background:var(--elev);color:var(--t3)}
+.mpill-upcoming{background:var(--navy-s);color:#6a8fd8;border:1px solid var(--navy-b)}
+.mpill-live{background:var(--rs);color:var(--rfg);border:1px solid var(--rb);animation:blink 1.5s infinite}
+
+/* ── TASKS ── */
+.task-item{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid var(--b0)}
+.task-item:last-child{border-bottom:none}
+.task-item.done{opacity:.38}
+.task-item.done .task-text{text-decoration:line-through;color:var(--t3)}
+.task-check{width:17px;height:17px;border-radius:4px;border:1.5px solid var(--b2);background:transparent;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;transition:all var(--tf);color:transparent}
+.task-check:hover{border-color:var(--red)}
+.task-check.checked{background:var(--gfg);border-color:var(--gfg);color:#fff}
+.task-text{flex:1;font-size:13px;color:var(--t1);min-width:0}
+.task-meta{display:flex;gap:5px;align-items:center;flex-wrap:wrap;flex-shrink:0}
+.del-btn{color:var(--t3);cursor:pointer;font-size:12px;padding:2px 4px;border-radius:var(--r-sm);transition:all var(--tf);flex-shrink:0;line-height:1;border:none;background:none}
+.del-btn:hover{color:var(--rfg);background:var(--rs)}
+
+/* ── PIPELINE ── */
+.pipeline-board{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;align-items:start}
+@media(max-width:1000px){.pipeline-board{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:580px){.pipeline-board{grid-template-columns:1fr}}
+.pipe-col{background:var(--elev);border-radius:var(--r-lg);padding:12px;border:1px solid var(--b0)}
+.pipe-col-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding-bottom:8px;border-bottom:2px solid var(--red-b)}
+.pipe-col-name{font-size:9.5px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--t1)}
+.pipe-col-cnt{background:var(--red);color:#fff;border-radius:var(--r-p);font-size:10px;font-weight:700;padding:0 7px;line-height:18px}
+.pipe-card{background:var(--surf);border:1px solid var(--b0);border-radius:var(--r-md);padding:10px 12px;margin-bottom:7px;transition:all var(--tf);border-left:3px solid var(--red)}
+.pipe-card:hover{border-color:var(--b1);box-shadow:var(--sh-sm);transform:translateY(-1px)}
+.pipe-card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px}
+.pipe-card-name{font-size:13px;font-weight:700;color:var(--t1)}
+.pipe-card-role{font-size:11px;color:var(--t2);margin-top:1px}
+.pipe-card-foot{display:flex;align-items:center;justify-content:space-between;margin-top:8px;flex-wrap:wrap;gap:5px}
+.pipe-card-date{font-size:9.5px;color:var(--t3);font-family:'JetBrains Mono',monospace}
+.pipe-move-btns{display:flex;gap:3px;flex-wrap:wrap}
+.pipe-add-btn{width:100%;padding:7px;background:transparent;border:1px dashed rgba(200,16,46,.3);border-radius:var(--r-md);color:rgba(200,16,46,.5);font-size:11px;cursor:pointer;text-align:center;transition:all var(--tf);margin-top:2px}
+.pipe-add-btn:hover{border-color:var(--red);color:var(--red);background:var(--red-s)}
+
+/* ── ONBOARDING ── */
+.ob-row{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--b0)}
+.ob-row:last-child{border-bottom:none}
+.ob-info{flex:1;min-width:0}
+.ob-name{font-size:13px;font-weight:600;color:var(--t1)}
+.ob-role{font-size:11px;color:var(--t2);margin-top:1px}
+.ob-prog{display:flex;align-items:center;gap:7px;margin-top:6px}
+.prog-track{flex:1;height:5px;background:var(--elev);border-radius:var(--r-p);overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--red),var(--navy-h));border-radius:var(--r-p);transition:width .5s ease}
+.prog-pct{font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--t2);width:30px;text-align:right}
+
+/* ── DEADLINES ── */
+.dl-row{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid var(--b0)}
+.dl-row:last-child{border-bottom:none}
+.dl-icon-box{width:32px;height:32px;border-radius:var(--r-md);background:linear-gradient(135deg,var(--navy-s),var(--red-s));border:1px solid var(--b1);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.dl-info{flex:1;min-width:0}
+.dl-name{font-size:12.5px;font-weight:600;color:var(--t1)}
+.dl-date{font-size:9.5px;color:var(--t3);font-family:'JetBrains Mono',monospace;margin-top:2px}
+.dl-days{text-align:right;flex-shrink:0}
+.days-num{font-size:20px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;font-family:'Bebas Neue',sans-serif;letter-spacing:1px}
+.days-num.urgent{color:var(--rfg)}.days-num.moderate{color:var(--yfg)}.days-num.safe{color:var(--gfg)}
+.days-lbl{font-size:8.5px;color:var(--t3);text-transform:uppercase;letter-spacing:1px}
+
+/* ── PROJECTS ── */
+.proj-card{background:var(--elev);border:1px solid var(--b0);border-left:3px solid var(--navy-h);border-radius:var(--r-lg);padding:14px 16px;margin-bottom:10px;transition:all var(--tf)}
+.proj-card:hover{border-color:var(--b1);box-shadow:var(--sh-navy);transform:translateX(2px)}
+.proj-card:last-child{margin-bottom:0}
+.proj-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:7px}
+.proj-name{font-size:13.5px;font-weight:700;color:var(--t1);line-height:1.3}
+.proj-meta{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-bottom:7px}
+.proj-notes{font-size:12px;color:var(--t2);line-height:1.6}
+.proj-footer{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--b0)}
+
+/* ── QUICK-ADD ── */
+.quick-add-row{display:flex;gap:7px;margin-top:11px;padding-top:11px;border-top:1px solid var(--b0);flex-wrap:wrap}
+.quick-add-row .form-control{padding:7px 10px;font-size:12px}
+.quick-add-row .btn{padding:7px 11px;font-size:11px}
+
+/* ── EMPTY ── */
+.empty-state{text-align:center;padding:26px 16px;color:var(--t3)}
+.empty-icon{font-size:24px;margin-bottom:7px}
+.empty-text{font-size:12.5px}
+
+/* ── SECTION HEADER ── */
+.section-gap{margin-top:18px}
+.section-header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.section-header-line{flex:1;height:1px;background:linear-gradient(90deg,var(--red-b),transparent)}
+.section-header-text{font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:2px;color:var(--red);white-space:nowrap}
+
+/* ── NOTIF DRAWER ── */
+.notif-drawer{position:fixed;top:0;right:-370px;width:370px;height:100vh;background:var(--surf);border-left:1px solid var(--b1);z-index:500;transition:right var(--ts);display:flex;flex-direction:column;box-shadow:var(--sh-lg)}
+.notif-drawer::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--red),var(--navy))}
+.notif-drawer.open{right:0}
+.notif-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--b0);flex-shrink:0}
+.notif-head-title{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:2px;color:var(--t1)}
+.notif-close{background:none;border:none;color:var(--t2);font-size:18px;cursor:pointer;padding:3px 6px;border-radius:var(--r-sm);transition:all var(--tf);line-height:1}
+.notif-close:hover{background:var(--hov);color:var(--t1)}
+.notif-scroll{flex:1;overflow-y:auto}
+.notif-section{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--t3);padding:11px 18px 4px}
+.notif-item{display:flex;gap:11px;padding:11px 18px;border-bottom:1px solid var(--b0);transition:background var(--tf)}
+.notif-item:hover{background:var(--hov)}
+.notif-item.unread{background:var(--red-s)}
+.n-dot{width:7px;height:7px;border-radius:50%;background:var(--red);flex-shrink:0;margin-top:4px}
+.n-dot.read{background:var(--b1)}
+.n-body{flex:1;min-width:0}
+.n-text{font-size:12px;color:var(--t1);line-height:1.5}
+.n-time{font-size:10px;color:var(--t3);margin-top:2px}
+.notif-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:499}
+.notif-overlay.open{display:block}
+
+/* ── MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:800;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(6px)}
+.modal-overlay.open{display:flex;animation:mfade .16s ease}
+@keyframes mfade{from{opacity:0}to{opacity:1}}
+.modal{background:var(--surf);border:1px solid var(--b1);border-radius:var(--r-xl);width:100%;max-width:460px;max-height:90vh;overflow-y:auto;box-shadow:0 24px 72px rgba(0,0,0,.75);animation:mslide .16s ease;position:relative}
+.modal::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--red),var(--navy));border-radius:var(--r-xl) var(--r-xl) 0 0}
+@keyframes mslide{from{opacity:0;transform:translateY(-14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px 13px;border-bottom:1px solid var(--b0)}
+.modal-title{font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:2px;color:var(--t1)}
+.modal-x{background:none;border:none;color:var(--t2);font-size:20px;cursor:pointer;padding:1px 5px;border-radius:var(--r-sm);transition:all var(--tf);line-height:1}
+.modal-x:hover{background:var(--elev);color:var(--t1)}
+.modal-body{padding:18px 22px}
+.modal-foot{display:flex;justify-content:flex-end;gap:9px;padding:11px 22px 18px;border-top:1px solid var(--b0)}
+</style>
+</head>
+<body>
+
+<div class="notif-overlay" id="notif-overlay" onclick="closeNotifs()"></div>
+<div class="notif-drawer" id="notif-drawer">
+  <div class="notif-head">
+    <div class="notif-head-title">Notifications</div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="btn btn-ghost btn-sm" onclick="markAllRead()">Mark all read</button>
+      <button class="notif-close" onclick="closeNotifs()">&#x2715;</button>
+    </div>
+  </div>
+  <div class="notif-scroll" id="notif-list"></div>
+</div>
+
+<div class="modal-overlay" id="modal-overlay" onclick="closeModalOutside(event)">
+  <div class="modal" id="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="modal-title">Add</div>
+      <button class="modal-x" onclick="closeModal()">&#x2715;</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-foot">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" id="modal-save" onclick="modalSave()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="app-shell">
+  <nav class="sidebar" id="sidebar">
+    <div class="sb-stripe"></div>
+    <div class="sb-logo">
+      <div class="sb-crest-wrap">
+        <img src="https://images.mlssoccer.com/image/upload/w_256,h_256,c_pad/f_auto/v1747500567/assets/logos/mls-clubs/Club_Logo-Dallas_sysmtj.png" alt="FC Dallas">
+      </div>
+      <div class="sb-logo-text">
+        <div class="sb-title">FC Dallas</div>
+        <div class="sb-sub">HR Command Center</div>
+        <div class="sb-year">EST. '96 · FRISCO, TX</div>
+      </div>
+    </div>
+    <div class="sb-nav">
+      <div class="sb-section">Main</div>
+      <div class="nav-item active" onclick="switchPanel('overview',this)" data-tooltip="Home"><span class="nav-icon">⚽</span><span class="nav-label">Home</span></div>
+      <div class="nav-item" onclick="switchPanel('tasks',this)" data-tooltip="Tasks"><span class="nav-icon">✅</span><span class="nav-label">Tasks</span><span class="nav-badge" id="nb-tasks">0</span></div>
+      <div class="sb-section">Workforce</div>
+      <div class="nav-item" onclick="switchPanel('hiring',this)" data-tooltip="Job Postings"><span class="nav-icon">📋</span><span class="nav-label">Job Postings</span></div>
+      <div class="nav-item" onclick="switchPanel('onboarding',this)" data-tooltip="Onboarding"><span class="nav-icon">🚀</span><span class="nav-label">Onboarding</span></div>
+      <div class="nav-item" onclick="switchPanel('directory',this)" data-tooltip="Directory"><span class="nav-icon">🏢</span><span class="nav-label">Directory</span></div>
+      <div class="sb-section">Operations</div>
+      <div class="nav-item" onclick="switchPanel('deadlines',this)" data-tooltip="Deadlines"><span class="nav-icon">⏰</span><span class="nav-label">Deadlines</span></div>
+      <div class="nav-item" onclick="switchPanel('lookahead',this)" data-tooltip="Looking Ahead"><span class="nav-icon">🔭</span><span class="nav-label">Looking Ahead</span></div>
+    </div>
+    <div class="sb-footer">
+      <div class="sb-stadium"><div class="sb-stadium-text">🏟 Toyota Stadium · Frisco, TX</div></div>
+      <button class="sb-toggle" onclick="toggleSidebar()" id="sb-toggle-btn"><span id="sb-arrow">&#x25C0;</span><span id="sb-toggle-label" style="margin-left:5px;font-size:11px;transition:opacity var(--tb)">Collapse</span></button>
+    </div>
+  </nav>
+
+  <div class="main-area">
+    <div class="topbar">
+      <div class="topbar-left">
+        <img class="topbar-crest" src="https://images.mlssoccer.com/image/upload/w_256,h_256,c_pad/f_auto/v1747500567/assets/logos/mls-clubs/Club_Logo-Dallas_sysmtj.png" alt="FC Dallas">
+        <div class="topbar-title" id="topbar-title">Overview</div>
+        <div class="topbar-divider"></div>
+        <div class="topbar-sub">Human Resources</div>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-clock" id="clock">--:--:--</div>
+        <div class="live-pill"><div class="live-dot"></div>Live</div>
+        <button class="theme-btn" onclick="toggleTheme()" id="theme-btn">☀️ Light</button>
+        <button class="icon-btn" onclick="openNotifs()" id="notif-btn" title="Notifications">🔔<span class="bdot" id="notif-dot" style="display:none"></span></button>
+      </div>
+    </div>
+    <div class="content-scroll">
+      <div class="content-inner">
+
+        <!-- OVERVIEW -->
+        <div class="panel active" id="panel-overview">
+          <div class="ov-hero">
+            <div class="ov-hero-stripe"></div>
+            <img class="ov-bull" src="https://images.mlssoccer.com/image/upload/w_256,h_256,c_pad/f_auto/v1747500567/assets/logos/mls-clubs/Club_Logo-Dallas_sysmtj.png" alt="FC Dallas" style="width:80px;height:80px;object-fit:contain;opacity:0.9;filter:drop-shadow(0 0 12px rgba(200,16,46,.4))">
+            <div class="ov-hero-title">HR Command Center</div>
+            <div class="ov-hero-sub">FC Dallas · Toyota Stadium · Frisco, TX</div>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi"><div class="kpi-lbl">Open Tasks</div><div class="kpi-val green" id="kpi-open">0</div><div class="kpi-sub">Active items</div></div>
+            <div class="kpi"><div class="kpi-lbl">Urgent</div><div class="kpi-val red" id="kpi-urgent">0</div><div class="kpi-sub">High priority</div></div>
+            <div class="kpi"><div class="kpi-lbl">Job Postings</div><div class="kpi-val blue" id="kpi-cands">0</div><div class="kpi-sub">Open roles</div></div>
+            <div class="kpi"><div class="kpi-lbl">Onboarding</div><div class="kpi-val yellow" id="kpi-onboard">0</div><div class="kpi-sub">Active</div></div>
+            <div class="kpi"><div class="kpi-lbl">Deadlines</div><div class="kpi-val navy" id="kpi-dl">0</div><div class="kpi-sub">This month</div></div>
+          </div>
+          <div class="g-main">
+            <div>
+              <div class="card">
+                <div class="card-head">
+                  <div class="card-title"><div class="card-icon">⚽</div>Match Schedule</div>
+                  <a class="card-link" href="https://www.fcdallas.com/schedule" target="_blank">fcdallas.com ↗</a>
+                </div>
+                <div class="card-body">
+                  <div id="next-match-banner"></div>
+                  <div id="matches-list"></div>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="card">
+                <div class="card-head">
+                  <div class="card-title"><div class="card-icon">✅</div>Today's Tasks</div>
+                  <div class="card-link" onclick="switchPanel('tasks',null)">View all →</div>
+                </div>
+                <div class="card-body-sm">
+                  <div id="ov-tasks"></div>
+                  <div class="quick-add-row">
+                    <input class="form-control" id="qt-text" type="text" placeholder="Quick add task…" onkeydown="if(event.key==='Enter')quickAddTask()" style="flex:1;min-width:0">
+                    <select class="form-control" id="qt-priority" style="width:86px;flex-shrink:0">
+                      <option value="high">🔴 High</option>
+                      <option value="medium" selected>🟡 Med</option>
+                      <option value="low">🔵 Low</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="quickAddTask()" style="flex-shrink:0">+</button>
+                  </div>
+                </div>
+              </div>
+              <div class="card section-gap">
+                <div class="card-head">
+                  <div class="card-title"><div class="card-icon">⏰</div>Upcoming Deadlines</div>
+                  <div class="card-link" onclick="switchPanel('deadlines',null)">View all →</div>
+                </div>
+                <div class="card-body-sm">
+                  <div id="ov-deadlines"></div>
+                  <div class="quick-add-row">
+                    <input class="form-control" id="qd-name" type="text" placeholder="Quick add deadline…" onkeydown="if(event.key==='Enter')quickAddDeadline()" style="flex:1;min-width:0">
+                    <input class="form-control" id="qd-date" type="date" style="width:136px;flex-shrink:0">
+                    <button class="btn btn-primary" onclick="quickAddDeadline()" style="flex-shrink:0">+</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TASKS -->
+        <div class="panel" id="panel-tasks">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title"><div class="card-icon">✅</div>Task Manager</div>
+              <div class="card-actions">
+                <span style="font-size:10px;color:var(--t3);letter-spacing:.5px">💾 Saved locally</span>
+                <button class="btn btn-primary btn-sm" onclick="openTaskModal()">+ Add Task</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="search-bar">
+                <span class="search-bar-icon">🔍</span>
+                <input type="text" placeholder="Filter tasks…" id="task-filter" oninput="renderTasks()">
+              </div>
+              <div id="task-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- JOB POSTINGS -->
+        <div class="panel" id="panel-hiring">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title"><div class="card-icon">📋</div>Job Postings</div>
+              <div class="card-actions">
+                <a class="card-link" href="https://jobs.jobvite.com/fcdallas" target="_blank">Jobvite ↗</a>
+                <button class="btn btn-primary btn-sm" onclick="openJobModal()">+ Add Posting</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="search-bar">
+                <span class="search-bar-icon">🔍</span>
+                <input type="text" placeholder="Filter postings…" id="job-filter" oninput="renderJobs()">
+              </div>
+              <div id="jobs-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ONBOARDING -->
+        <div class="panel" id="panel-onboarding">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title"><div class="card-icon">🚀</div>Onboarding Tracker</div>
+              <button class="btn btn-primary btn-sm" onclick="openOnboardModal()">+ Add Person</button>
+            </div>
+            <div class="card-body" id="onboard-list"></div>
+          </div>
+        </div>
+
+        <!-- DEADLINES -->
+        <div class="panel" id="panel-deadlines">
+          <div class="g2">
+            <div class="card">
+              <div class="card-head">
+                <div class="card-title"><div class="card-icon">💊</div>Benefits Enrollment</div>
+                <button class="btn btn-primary btn-sm" onclick="openDeadlineModal('benefits')">+ Add</button>
+              </div>
+              <div class="card-body-sm" id="dl-benefits"></div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <div class="card-title"><div class="card-icon">🏅</div>Compliance &amp; Certs</div>
+                <button class="btn btn-primary btn-sm" onclick="openDeadlineModal('compliance')">+ Add</button>
+              </div>
+              <div class="card-body-sm" id="dl-compliance"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DIRECTORY -->
+        <div class="panel" id="panel-directory">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title"><div class="card-icon">🏢</div>Staff Directory</div>
+              <button class="btn btn-primary btn-sm" onclick="openStaffModal()">+ Add Member</button>
+            </div>
+            <div class="card-body">
+              <div class="search-bar">
+                <span class="search-bar-icon">🔍</span>
+                <input type="text" placeholder="Search name, title, department…" id="dir-search" oninput="renderDirectory()">
+              </div>
+              <div class="tbl-wrap">
+                <table class="data-tbl">
+                  <thead>
+                    <tr>
+                      <th onclick="sortDir('name')">Name <span id="sort-name">⇅</span></th>
+                      <th onclick="sortDir('title')">Title <span id="sort-title">⇅</span></th>
+                      <th onclick="sortDir('dept')">Department <span id="sort-dept">⇅</span></th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="dir-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LOOKING AHEAD -->
+        <div class="panel" id="panel-lookahead">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title"><div class="card-icon">🔭</div>Looking Ahead — Future Projects</div>
+              <button class="btn btn-primary btn-sm" onclick="openProjectModal()">+ New Project</button>
+            </div>
+            <div class="card-body" id="projects-list"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const S={
+  get:(k,d)=>{try{const v=localStorage.getItem('fcd_'+k);return v?JSON.parse(v):d;}catch(e){return d;}},
+  set:(k,v)=>{try{localStorage.setItem('fcd_'+k,JSON.stringify(v));}catch(e){}}
+};
+
+// CLOCK
+function tick(){const n=new Date();const el=document.getElementById('clock');if(el)el.textContent=n.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit'});}
+setInterval(tick,1000);tick();
+
+// SIDEBAR
+let sbCol=S.get('sb_col',false);
+function applySB(){
+  const sb=document.getElementById('sidebar');
+  const arr=document.getElementById('sb-arrow');
+  const lbl=document.getElementById('sb-toggle-label');
+  if(sbCol){sb.classList.add('collapsed');if(arr)arr.textContent='\u25B6';if(lbl)lbl.style.opacity='0';}
+  else{sb.classList.remove('collapsed');if(arr)arr.textContent='\u25C0';if(lbl)lbl.style.opacity='1';}
+}
+function toggleSidebar(){sbCol=!sbCol;S.set('sb_col',sbCol);applySB();}
+applySB();
+
+// NAV
+const ptitles={overview:'Home',tasks:'Tasks',hiring:'Job Postings',onboarding:'Onboarding',deadlines:'Deadlines',directory:'Staff Directory',lookahead:'Looking Ahead'};
+function switchPanel(name,el){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const panel=document.getElementById('panel-'+name);if(panel)panel.classList.add('active');
+  if(el)el.classList.add('active');
+  else document.querySelectorAll('.nav-item').forEach(n=>{if((n.getAttribute('onclick')||'').includes("'"+name+"'"))n.classList.add('active');});
+  const tt=document.getElementById('topbar-title');if(tt)tt.textContent=ptitles[name]||name;
+  ({tasks:renderTasks,hiring:renderJobs,onboarding:renderOnboarding,deadlines:renderAllDeadlines,directory:renderDirectory,lookahead:renderProjects,overview:()=>{renderOvTasks();renderOvDeadlines();updateStats();}})[name]?.();
+}
+
+// THEME
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme',t);
+  const btn=document.getElementById('theme-btn');
+  if(btn)btn.textContent=t==='dark'?'\u2600\uFE0F Light':'\uD83C\uDF19 Dark';
+}
+function toggleTheme(){const cur=document.documentElement.getAttribute('data-theme')||'dark';const next=cur==='dark'?'light':'dark';applyTheme(next);S.set('theme',next);}
+applyTheme(S.get('theme','dark'));
+
+// NOTIFICATIONS
+let notifs=S.get('notifs',[
+  {id:1,text:'Open Enrollment deadline in 23 days \u2014 remind staff',time:'2 hours ago',read:false},
+  {id:2,text:'Marcus Johnson moved to Interview stage',time:'Yesterday',read:false},
+  {id:3,text:'James Kim onboarding progress updated to 65%',time:'2 days ago',read:true},
+  {id:4,text:'Background Check Batch due in 18 days',time:'3 days ago',read:true},
+  {id:5,text:'New candidate: Derek Hale \u2014 Strength & Conditioning',time:'4 days ago',read:true},
+]);
+function saveNotifs(){S.set('notifs',notifs);}
+function addNotif(text){notifs.unshift({id:Date.now(),text,time:'Just now',read:false});saveNotifs();renderNotifDot();}
+function openNotifs(){document.getElementById('notif-drawer').classList.add('open');document.getElementById('notif-overlay').classList.add('open');renderNotifs();}
+function closeNotifs(){document.getElementById('notif-drawer').classList.remove('open');document.getElementById('notif-overlay').classList.remove('open');}
+function markAllRead(){notifs.forEach(n=>n.read=true);saveNotifs();renderNotifs();renderNotifDot();}
+function renderNotifDot(){const dot=document.getElementById('notif-dot');const u=notifs.filter(n=>!n.read).length;if(dot)dot.style.display=u>0?'block':'none';}
+function renderNotifs(){
+  const c=document.getElementById('notif-list');if(!c)return;
+  if(!notifs.length){c.innerHTML='<div class="empty-state"><div class="empty-icon">\uD83D\uDD14</div><div class="empty-text">No notifications</div></div>';return;}
+  const u=notifs.filter(n=>!n.read),r=notifs.filter(n=>n.read);
+  let h='';
+  if(u.length){h+='<div class="notif-section">New ('+u.length+')</div>';h+=u.map(n=>`<div class="notif-item unread"><div class="n-dot"></div><div class="n-body"><div class="n-text">${n.text}</div><div class="n-time">${n.time}</div></div></div>`).join('');}
+  if(r.length){h+='<div class="notif-section">Earlier</div>';h+=r.map(n=>`<div class="notif-item"><div class="n-dot read"></div><div class="n-body"><div class="n-text">${n.text}</div><div class="n-time">${n.time}</div></div></div>`).join('');}
+  c.innerHTML=h;
+}
+renderNotifDot();
+
+// MODAL
+let modalSaveFn=null;
+function openModal(title,body,saveFn,saveLabel){
+  document.getElementById('modal-title').textContent=title;
+  document.getElementById('modal-body').innerHTML=body;
+  document.getElementById('modal-save').textContent=saveLabel||'Save';
+  modalSaveFn=saveFn;
+  document.getElementById('modal-overlay').classList.add('open');
+  setTimeout(()=>{const f=document.querySelector('#modal-body .form-control');if(f)f.focus();},60);
+}
+function closeModal(){document.getElementById('modal-overlay').classList.remove('open');modalSaveFn=null;}
+function closeModalOutside(e){if(e.target===document.getElementById('modal-overlay'))closeModal();}
+function modalSave(){if(modalSaveFn)modalSaveFn();}
+
+// MATCHES
+const crests={
+  'FC Dallas':'https://images.mlssoccer.com/image/upload/w_256,h_256,c_pad/f_auto/v1747500567/assets/logos/mls-clubs/Club_Logo-Dallas_sysmtj.png',
+  'Toronto FC':'https://images.mlssoccer.com/image/upload/w_256,h_256,c_pad/f_auto/v1748265251/assets/logos/mls-clubs/Club_Logo-Toronto_vz6hao.png',
+  'Nashville SC':'https://images.mlssoccer.com/image/upload/w_256,h_256,c_pad/f_auto/v1747755999/assets/logos/mls-clubs/Club_Logo-Nashville_rb9vwu.png',
+  'LAFC':'https://images.mlssoccer.com/image/upload/w_256,h_256,c_pad/f_auto/v1747500567/assets/logos/mls-clubs/Club_Logo-LAFC_oi3qjq.png',
+  'San Diego FC':'https://images.mlssoccer.com/image/upload/w_256,h_256,c_pad/f_auto/v1747500567/assets/logos/mls-clubs/Club_Logo-San-Diego_gawgoo.png',
+  'Houston Dynamo':'https://images.mlssoccer.com/image/upload/w_256,h_256,c_pad/f_auto/v1747500567/assets/logos/mls-clubs/Club_Logo-Houston_kntxni.png',
+  'DC United':'https://images.mlssoccer.com/image/upload/w_256,h_256,c_pad/f_auto/v1747500567/assets/logos/mls-clubs/Club_Logo-DC_nt2j4k.png',
+  'St. Louis City SC':'https://images.mlssoccer.com/image/upload/w_256,h_256,c_pad/f_auto/v1747500567/assets/logos/mls-clubs/Club_Logo-STL_u2mhjg.png',
+  'LA Galaxy':'https://images.mlssoccer.com/image/upload/w_256,h_256,c_pad/f_auto/v1747500567/assets/logos/mls-clubs/Club_Logo-LA_tcfrli.png',
+  'Minnesota United':'https://images.mlssoccer.com/image/upload/w_256,h_256,c_pad/f_auto/v1747500567/assets/logos/mls-clubs/Club_Logo-Minnesota_kp2hxb.png',
+  'Seattle Sounders':'https://images.mlssoccer.com/image/upload/w_256,h_256,c_pad/f_auto/v1747500567/assets/logos/mls-clubs/Club_Logo-Seattle_jxzufy.png',
+  'New York Red Bulls':'https://images.mlssoccer.com/image/upload/w_256,h_256,c_pad/f_auto/v1747500567/assets/logos/mls-clubs/Club_Logo-NYRB_u2mxzq.png',
+  'Real Salt Lake':'https://images.mlssoccer.com/image/upload/w_256,h_256,c_pad/f_auto/v1747500567/assets/logos/mls-clubs/Club_Logo-RSL_bjhpqv.png',
+  'Vancouver Whitecaps':'https://images.mlssoccer.com/image/upload/w_256,h_256,c_pad/f_auto/v1747500567/assets/logos/mls-clubs/Club_Logo-Vancouver_fqnfpz.png',
+  'San Jose Earthquakes':'https://images.mlssoccer.com/image/upload/w_256,h_256,c_pad/f_auto/v1747500567/assets/logos/mls-clubs/Club_Logo-SJ_sgpzs5.png',
+  'Colorado Rapids':'https://images.mlssoccer.com/image/upload/w_256,h_256,c_pad/f_auto/v1747500567/assets/logos/mls-clubs/Club_Logo-Colorado_lfrgdt.png',
+  'Portland Timbers':'https://images.mlssoccer.com/image/upload/w_256,h_256,c_pad/f_auto/v1747500567/assets/logos/mls-clubs/Club_Logo-Portland_cgbczk.png',
+  'Austin FC':'https://images.mlssoccer.com/image/upload/w_256,h_256,c_pad/f_auto/v1747500567/assets/logos/mls-clubs/Club_Logo-Austin_bcppvt.png',
+  'Sporting KC':'https://images.mlssoccer.com/image/upload/w_256,h_256,c_pad/f_auto/v1747500567/assets/logos/mls-clubs/Club_Logo-SKC_wfqjcm.png',
+  'Charlotte FC':'https://images.mlssoccer.com/image/upload/w_256,h_256,c_pad/f_auto/v1747500567/assets/logos/mls-clubs/Club_Logo-Charlotte_lbxdhz.png',
+  'Columbus Crew':'https://images.mlssoccer.com/image/upload/w_256,h_256,c_pad/f_auto/v1747500567/assets/logos/mls-clubs/Club_Logo-Columbus_wkxhxj.png',
+  'Chivas de Guadalajara':'https://images.mlssoccer.com/image/upload/w_256,h_256,c_pad/f_auto/v1693000000/assets/logos/liga-mx/Club_Logo-Chivas_placeholder.png',
+  'Querétaro FC':'https://images.mlssoccer.com/image/upload/w_256,h_256,c_pad/f_auto/v1693000000/assets/logos/liga-mx/Club_Logo-Queretaro_placeholder.png',
+  'Toluca':'https://images.mlssoccer.com/image/upload/w_256,h_256,c_pad/f_auto/v1693000000/assets/logos/liga-mx/Club_Logo-Toluca_placeholder.png'
+};
+// ha: 'home'|'away', theme: theme night name or null
+const matches=[
+  {ha:'home',opp:'Toronto FC',         dt:'2026-02-21',time:'7:30 PM CT', status:'upcoming',comp:'MLS',theme:'Home Opener Night',              venue:'Toyota Stadium',              tv:'Apple TV'},
+  {ha:'home',opp:'Nashville SC',       dt:'2026-02-28',time:'7:30 PM CT', status:'upcoming',comp:'MLS',theme:'Festival of Colors',              venue:'Toyota Stadium',              tv:'Apple TV'},
+  {ha:'away',opp:'LAFC',               dt:'2026-03-07',time:'9:30 PM CT', status:'upcoming',comp:'MLS',theme:null,                              venue:'BMO Stadium',                 tv:'Apple TV'},
+  {ha:'home',opp:'San Diego FC',       dt:'2026-03-14',time:'7:30 PM CT', status:'upcoming',comp:'MLS',theme:'Anime Night ft. Naruto',           venue:'Toyota Stadium',              tv:'Apple TV'},
+  {ha:'home',opp:'Houston Dynamo',     dt:'2026-03-21',time:'7:30 PM CT', status:'upcoming',comp:'MLS',theme:'Texas Derby \u2014 El Capit\xe1n Trophy', venue:'Toyota Stadium',       tv:'Apple TV'},
+  {ha:'away',opp:'DC United',          dt:'2026-04-04',time:'6:30 PM CT', status:'upcoming',comp:'MLS',theme:null,                              venue:'Audi Field',                  tv:'Apple TV'},
+  {ha:'home',opp:'St. Louis City SC',  dt:'2026-04-11',time:'7:30 PM CT', status:'upcoming',comp:'MLS',theme:'Stranger Things Night',           venue:'Toyota Stadium',              tv:'Apple TV'},
+  {ha:'home',opp:'LA Galaxy',          dt:'2026-04-18',time:'7:30 PM CT', status:'upcoming',comp:'MLS',theme:'Star Wars Night',                  venue:'Toyota Stadium',              tv:'Apple TV'},
+  {ha:'home',opp:'Minnesota United',   dt:'2026-04-22',time:'7:30 PM CT', status:'upcoming',comp:'MLS',theme:'Three-Point Wednesday',           venue:'Toyota Stadium',              tv:'Apple TV'},
+  {ha:'away',opp:'Seattle Sounders',   dt:'2026-04-25',time:'9:30 PM CT', status:'upcoming',comp:'MLS',theme:null,                              venue:'Lumen Field',                 tv:'Apple TV'},
+  {ha:'away',opp:'New York Red Bulls', dt:'2026-05-02',time:'6:30 PM CT', status:'upcoming',comp:'MLS',theme:null,                              venue:'Sports Illustrated Stadium',  tv:'Apple TV'},
+  {ha:'home',opp:'Real Salt Lake',     dt:'2026-05-09',time:'7:30 PM CT', status:'upcoming',comp:'MLS',theme:'Salute to Service Night',         venue:'Toyota Stadium',              tv:'Apple TV'},
+  {ha:'home',opp:'Vancouver Whitecaps',dt:'2026-05-13',time:'7:30 PM CT', status:'upcoming',comp:'MLS',theme:'Around the World Night',          venue:'Toyota Stadium',              tv:'Apple TV'},
+  {ha:'away',opp:'San Jose Earthquakes',dt:'2026-05-16',time:'9:30 PM CT',status:'upcoming',comp:'MLS',theme:null,                              venue:'PayPal Park',                 tv:'Apple TV'},
+  {ha:'away',opp:'Colorado Rapids',    dt:'2026-05-23',time:'8:30 PM CT', status:'upcoming',comp:'MLS',theme:null,                              venue:"DICK'S Sporting Goods Park",  tv:'Apple TV'},
+  {ha:'away',opp:'Portland Timbers',   dt:'2026-07-22',time:'9:30 PM CT', status:'upcoming',comp:'MLS',theme:null,                              venue:'Providence Park',             tv:'Apple TV'},
+  {ha:'away',opp:'San Diego FC',       dt:'2026-07-25',time:'8:30 PM CT', status:'upcoming',comp:'MLS',theme:null,                              venue:'Snapdragon Stadium',          tv:'Apple TV, FS1'},
+  {ha:'away',opp:'LA Galaxy',          dt:'2026-08-01',time:'9:30 PM CT', status:'upcoming',comp:'MLS',theme:null,                              venue:'Dignity Health Sports Park',  tv:'Apple TV'},
+  {ha:'away',opp:'Austin FC',          dt:'2026-08-15',time:'7:30 PM CT', status:'upcoming',comp:'MLS',theme:null,                              venue:'Q2 Stadium',                  tv:'Apple TV'},
+  {ha:'away',opp:'Real Salt Lake',     dt:'2026-08-19',time:'8:30 PM CT', status:'upcoming',comp:'MLS',theme:null,                              venue:'America First Field',         tv:'Apple TV'},
+  {ha:'away',opp:'Vancouver Whitecaps',dt:'2026-08-22',time:'8:30 PM CT', status:'upcoming',comp:'MLS',theme:null,                              venue:'BC Place',                    tv:'Apple TV'},
+  {ha:'away',opp:'St. Louis City SC',  dt:'2026-08-30',time:'6:00 PM CT', status:'upcoming',comp:'MLS',theme:null,                              venue:'Energizer Park',              tv:'Apple TV'},
+  {ha:'home',opp:'Sporting KC',        dt:'2026-09-05',time:'7:30 PM CT', status:'upcoming',comp:'MLS',theme:'Homecoming Night',                venue:'Toyota Stadium',              tv:'Apple TV'},
+  {ha:'away',opp:'Minnesota United',   dt:'2026-09-09',time:'7:30 PM CT', status:'upcoming',comp:'MLS',theme:null,                              venue:'Allianz Field',               tv:'Apple TV'},
+  {ha:'home',opp:'Portland Timbers',   dt:'2026-09-12',time:'7:30 PM CT', status:'upcoming',comp:'MLS',theme:'Kick Childhood Cancer Night',     venue:'Toyota Stadium',              tv:'Apple TV'},
+  {ha:'home',opp:'Austin FC',          dt:'2026-09-19',time:'7:30 PM CT', status:'upcoming',comp:'MLS',theme:'Hispanic Heritage Night',         venue:'Toyota Stadium',              tv:'Apple TV'},
+  {ha:'home',opp:'LAFC',               dt:'2026-09-26',time:'7:30 PM CT', status:'upcoming',comp:'MLS',theme:'Y2K Night',                       venue:'Toyota Stadium',              tv:'Apple TV'},
+  {ha:'away',opp:'Charlotte FC',       dt:'2026-10-10',time:'6:30 PM CT', status:'upcoming',comp:'MLS',theme:null,                              venue:'Bank of America Stadium',     tv:'Apple TV'},
+  {ha:'home',opp:'Seattle Sounders',   dt:'2026-10-14',time:'7:30 PM CT', status:'upcoming',comp:'MLS',theme:'Three-Point Wednesday',           venue:'Toyota Stadium',              tv:'Apple TV'},
+  {ha:'away',opp:'Houston Dynamo',     dt:'2026-10-17',time:'7:30 PM CT', status:'upcoming',comp:'MLS',theme:'Texas Derby \u2014 El Capit\xe1n Trophy', venue:'Shell Energy Stadium',  tv:'Apple TV'},
+  {ha:'home',opp:'San Jose Earthquakes',dt:'2026-10-24',time:'7:30 PM CT',status:'upcoming',comp:'MLS',theme:'Harry Potter Night',              venue:'Toyota Stadium',              tv:'Apple TV'},
+  {ha:'home',opp:'Columbus Crew',      dt:'2026-10-28',time:'7:30 PM CT', status:'upcoming',comp:'MLS',theme:'Three-Point Wednesday',           venue:'Toyota Stadium',              tv:'Apple TV'},
+  {ha:'away',opp:'Sporting KC',        dt:'2026-10-31',time:'1:00 PM CT', status:'upcoming',comp:'MLS',theme:null,                              venue:'Sporting Park',               tv:'Apple TV'},
+  {ha:'home',opp:'Colorado Rapids',    dt:'2026-11-07',time:'6:00 PM CT', status:'upcoming',comp:'MLS',theme:'Fan Appreciation Night \u2014 Decision Day', venue:'Toyota Stadium',  tv:'Apple TV'},
+];
+// sort by date
+matches.sort((a,b)=>new Date(a.dt)-new Date(b.dt));
+function daysUntilMatch(dt){const n=new Date();n.setHours(0,0,0,0);return Math.round((new Date(dt)-n)/86400000);}
+function fmtMatchDate(dt){return new Date(dt+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});}
+function crestImg(t,sz){sz=sz||20;const u=crests[t];return u?`<img class="match-crest" src="${u}" style="width:${sz}px;height:${sz}px" alt="${t}" onerror="this.style.display='none'">`:`<span style="font-size:${sz*0.7}px">⚽</span>`;}
+function renderMatches(){
+  const nb=document.getElementById('next-match-banner'),ml=document.getElementById('matches-list');if(!nb||!ml)return;
+  const today=new Date();today.setHours(0,0,0,0);
+  const nx=matches.find(m=>m.status==='upcoming'||m.status==='live');
+  if(nx){
+    const home=nx.ha==='home'?'FC Dallas':nx.opp,away=nx.ha==='home'?nx.opp:'FC Dallas';
+    const d=daysUntilMatch(nx.dt),lbl=d===0?'TODAY':d===1?'TOMORROW':'IN '+d+' DAYS';
+    const haLabel=nx.ha==='home'?'<span style="background:var(--red);color:#fff;font-size:8px;font-weight:700;padding:1px 5px;border-radius:3px;letter-spacing:1px">HOME</span>':'<span style="background:var(--navy);color:#fff;font-size:8px;font-weight:700;padding:1px 5px;border-radius:3px;letter-spacing:1px">AWAY</span>';
+    const themeStr=nx.theme?`<span style="font-size:10px;color:var(--red)"><span style="color:var(--yfg)">\u2605</span> ${nx.theme}</span>`:'';
+    nb.innerHTML=`<div class="next-match"><div><div class="nm-label" style="display:flex;align-items:center;gap:5px">\u25B6 Next Match &nbsp;${haLabel}</div><div class="nm-teams">${crestImg(home,28)}<span>${home}</span><span class="nm-vs">vs</span>${crestImg(away,28)}<span>${away}</span></div><div class="nm-meta">\uD83D\uDCC5 ${fmtMatchDate(nx.dt)} &nbsp;\xB7&nbsp; \uD83D\uDD50 ${nx.time} &nbsp;\xB7&nbsp; ${nx.comp}${themeStr}</div></div><div class="nm-right"><div class="nm-val">${lbl}</div></div></div>`;
+  }
+  ml.innerHTML=matches.map(m=>{
+    const home=m.ha==='home'?'FC Dallas':m.opp,away=m.ha==='home'?m.opp:'FC Dallas';
+    const fcd=m.ha==='home';
+    let sc,pill;
+    if(m.status==='final'){const fs=fcd?m.hs:m.as,os=fcd?m.as:m.hs;const cls=fs>os?'win':fs<os?'loss':'draw';sc=`<div class="mscore ${cls}">${m.hs}\u2013${m.as}</div><div class="mtime">FT \xB7 ${fmtMatchDate(m.dt)}</div>`;pill=`<span class="mpill mpill-final">FT</span>`;}
+    else if(m.status==='live'){sc=`<div class="mscore draw">${m.hs}\u2013${m.as}</div><div class="mtime">LIVE</div>`;pill=`<span class="mpill mpill-live">Live</span>`;}
+    else{sc=`<div class="mscore tbd">vs</div><div class="mtime">${fmtMatchDate(m.dt)} \xB7 ${m.time}</div>`;pill=m.ha==='home'?`<span class="mpill" style="background:var(--red-s);color:var(--red);border:1px solid var(--red-b)">HOME</span>`:`<span class="mpill mpill-upcoming">AWAY</span>`;}
+    const themeTag=m.theme?`<span style="font-size:9px;color:var(--red);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;margin-top:1px"><span style="color:var(--yfg)">\u2605</span> ${m.theme}</span>`:'';
+    const compTag=m.comp!=='MLS'?`<span style="font-size:9px;color:var(--pfg);font-weight:600"> \xB7 ${m.comp}</span>`:'';
+    return`<div class="match-row"><div class="match-crests">${crestImg(home)}${crestImg(away)}</div><div class="match-info"><div class="match-teams">${home} vs ${away}${compTag}</div>${themeTag}</div><div class="mscore-box">${sc}</div>${pill}</div>`;
+  }).join('');
+}
+renderMatches();
+
+// TASKS
+let tasks=S.get('tasks',[{id:1,text:'Send offer letter \u2014 Sporting Director role',priority:'high',date:'2026-02-20',done:false},{id:2,text:'Collect I-9 docs from new kit manager',priority:'high',date:'2026-02-21',done:false},{id:3,text:'Update job posting for Academy Coach position',priority:'medium',date:'2026-02-25',done:false},{id:4,text:'Schedule Q1 performance check-ins with coaching staff',priority:'medium',date:'2026-03-01',done:false},{id:5,text:'Confirm benefits enrollment deadline comms sent',priority:'low',date:'2026-03-10',done:false}]);
+function saveTasks(){S.set('tasks',tasks);updateStats();}
+function fmtDate(s){if(!s)return'';return new Date(s+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}
+function openTaskModal(id){
+  const t=id?tasks.find(t=>t.id===id):null;
+  const body=`<div class="form-group"><label class="form-label">Task Description</label><input class="form-control" id="m-t-text" type="text" placeholder="What needs to be done?" value="${t?t.text.replace(/"/g,'&quot;'):''}"></div><div class="form-row"><div class="form-group"><label class="form-label">Priority</label><select class="form-control" id="m-t-pri"><option value="high" ${t&&t.priority==='high'?'selected':''}>High</option><option value="medium" ${!t||t.priority==='medium'?'selected':''}>Medium</option><option value="low" ${t&&t.priority==='low'?'selected':''}>Low</option></select></div><div class="form-group"><label class="form-label">Due Date</label><input class="form-control" id="m-t-date" type="date" value="${t?t.date:''}"></div></div>`;
+  openModal(t?'Edit Task':'Add Task',body,()=>{
+    const text=document.getElementById('m-t-text').value.trim();if(!text)return;
+    if(t){t.text=text;t.priority=document.getElementById('m-t-pri').value;t.date=document.getElementById('m-t-date').value;}
+    else{tasks.push({id:Date.now(),text,priority:document.getElementById('m-t-pri').value,date:document.getElementById('m-t-date').value,done:false});addNotif('New task: '+text);}
+    saveTasks();renderTasks();renderOvTasks();closeModal();
+  },t?'Update':'Add Task');
+}
+function toggleTask(id){const t=tasks.find(t=>t.id===id);if(t){t.done=!t.done;saveTasks();renderTasks();renderOvTasks();}}
+function deleteTask(id){tasks=tasks.filter(t=>t.id!==id);saveTasks();renderTasks();renderOvTasks();}
+function taskHtml(t,compact){
+  return`<div class="task-item ${t.done?'done':''}"><div class="task-check ${t.done?'checked':''}" onclick="toggleTask(${t.id})">${t.done?'\u2713':''}</div><div class="task-text" style="${compact?'font-size:12px':''}">${t.text}</div><div class="task-meta"><span class="badge badge-${t.priority}">${t.priority}</span>${(!compact&&t.date)?`<span class="badge badge-date">${fmtDate(t.date)}</span>`:''}</div>${!compact?`<button class="btn btn-ghost" onclick="openTaskModal(${t.id})" style="padding:2px 7px">Edit</button>`:''}<button class="del-btn" onclick="deleteTask(${t.id})">&#x2715;</button></div>`;
+}
+function renderTasks(){const c=document.getElementById('task-list');if(!c)return;const q=(document.getElementById('task-filter')?.value||'').toLowerCase();const f=tasks.filter(t=>!q||t.text.toLowerCase().includes(q));c.innerHTML=f.length?f.map(t=>taskHtml(t,false)).join(''):'<div class="empty-state"><div class="empty-icon">\u2705</div><div class="empty-text">No tasks yet</div></div>';}
+function renderOvTasks(){const c=document.getElementById('ov-tasks');if(!c)return;const o=tasks.filter(t=>!t.done).slice(0,5);c.innerHTML=o.length?o.map(t=>taskHtml(t,true)).join(''):'<div class="empty-state"><div class="empty-text">All clear \u2713</div></div>';}
+function quickAddTask(){const text=document.getElementById('qt-text').value.trim();if(!text)return;tasks.push({id:Date.now(),text,priority:document.getElementById('qt-priority').value,date:'',done:false});saveTasks();renderOvTasks();document.getElementById('qt-text').value='';}
+
+// JOB POSTINGS
+const jobTypes=['Full Time','Part Time','Gameday / Seasonal','Internship','Other'];
+const jobTypeColors={'Full Time':'chip-complete','Part Time':'chip-review','Gameday / Seasonal':'chip-screening','Internship':'chip-applied','Other':'chip-planning'};
+let jobs=S.get('jobs',[
+  {id:1,title:'Junior Executive Assistant',type:'Full Time',dept:'Executive Management',location:'Frisco, TX',url:'https://jobs.jobvite.com/fcdallas',posted:'2026-02-01',notes:''},
+  {id:2,title:'Head of Performance \u2014 FC Dallas Performance Center',type:'Full Time',dept:'UMB Bank Performance Center',location:'Frisco, TX',url:'https://jobs.jobvite.com/fcdallas',posted:'2026-02-01',notes:''},
+  {id:3,title:'2026 \u2014 Parking Attendant Event Staff',type:'Gameday / Seasonal',dept:'Gameday Event Staff',location:'Frisco, TX',url:'https://jobs.jobvite.com/fcdallas',posted:'2026-02-01',notes:''},
+  {id:4,title:'2026 \u2014 Ticket Taker & Usher Game Day Event Staff',type:'Gameday / Seasonal',dept:'Gameday Event Staff',location:'Frisco, TX',url:'https://jobs.jobvite.com/fcdallas',posted:'2026-02-01',notes:''},
+  {id:5,title:'Box Office Ticket Clerk',type:'Part Time',dept:'Gameday Event Staff',location:'Frisco, TX',url:'https://jobs.jobvite.com/fcdallas',posted:'2026-02-01',notes:'Seasonal'},
+  {id:6,title:'Game Day Housekeeping',type:'Gameday / Seasonal',dept:'Gameday Event Staff',location:'Frisco, TX',url:'https://jobs.jobvite.com/fcdallas',posted:'2026-02-01',notes:''},
+  {id:7,title:'Unarmed Game Day Security Event Staff \u2014 2026 Season',type:'Gameday / Seasonal',dept:'Gameday Event Staff',location:'Frisco, TX',url:'https://jobs.jobvite.com/fcdallas',posted:'2026-02-01',notes:''},
+]);
+function saveJobs(){S.set('jobs',jobs);}
+function openJobModal(id){
+  const j=id?jobs.find(j=>j.id===id):null;
+  const body=`<div class="form-group"><label class="form-label">Job Title</label><input class="form-control" id="m-j-title" type="text" placeholder="e.g. Marketing Coordinator" value="${j?j.title.replace(/"/g,'&quot;'):''}"></div><div class="form-row"><div class="form-group"><label class="form-label">Type</label><select class="form-control" id="m-j-type">${jobTypes.map(t=>`<option value="${t}" ${j&&j.type===t?'selected':''}>${t}</option>`).join('')}</select></div><div class="form-group"><label class="form-label">Department</label><input class="form-control" id="m-j-dept" type="text" placeholder="e.g. Marketing" value="${j?j.dept.replace(/"/g,'&quot;'):''}"></div></div><div class="form-row"><div class="form-group"><label class="form-label">Location</label><input class="form-control" id="m-j-loc" type="text" placeholder="Frisco, TX" value="${j?j.location:'Frisco, TX'}"></div><div class="form-group"><label class="form-label">Date Posted</label><input class="form-control" id="m-j-posted" type="date" value="${j?j.posted:''}"></div></div><div class="form-group"><label class="form-label">Jobvite URL</label><input class="form-control" id="m-j-url" type="text" placeholder="https://jobs.jobvite.com/fcdallas/..." value="${j?j.url:'https://jobs.jobvite.com/fcdallas'}"></div><div class="form-group"><label class="form-label">Notes</label><textarea class="form-control" id="m-j-notes" style="min-height:55px">${j?j.notes:''}</textarea></div>`;
+  openModal(j?'Edit Job Posting':'Add Job Posting',body,()=>{
+    const title=document.getElementById('m-j-title').value.trim();if(!title)return;
+    const obj={id:j?j.id:Date.now(),title,type:document.getElementById('m-j-type').value,dept:document.getElementById('m-j-dept').value.trim(),location:document.getElementById('m-j-loc').value.trim(),url:document.getElementById('m-j-url').value.trim(),posted:document.getElementById('m-j-posted').value,notes:document.getElementById('m-j-notes').value.trim()};
+    if(j){const idx=jobs.findIndex(x=>x.id===j.id);jobs[idx]=obj;}else{jobs.push(obj);addNotif('New job posting: '+title);}
+    saveJobs();renderJobs();closeModal();
+  },j?'Update':'Add Posting');
+}
+function deleteJob(id){if(!confirm('Remove this job posting?'))return;jobs=jobs.filter(j=>j.id!==id);saveJobs();renderJobs();}
+function renderJobs(){
+  const c=document.getElementById('jobs-list');if(!c)return;
+  const q=(document.getElementById('job-filter')?.value||'').toLowerCase();
+  const f=jobs.filter(j=>!q||j.title.toLowerCase().includes(q)||j.type.toLowerCase().includes(q)||j.dept.toLowerCase().includes(q));
+  if(!f.length){c.innerHTML='<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">No job postings found.</div></div>';return;}
+  let html='';
+  jobTypes.forEach(type=>{
+    const group=f.filter(j=>j.type===type);
+    if(!group.length)return;
+    html+=`<div style="margin-bottom:20px"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div class="section-header-line"></div><span class="section-header-text">${type} <span style="font-size:12px;font-family:'Inter',sans-serif;letter-spacing:0;color:var(--t3)">(${group.length})</span></span><div class="section-header-line"></div></div>`;
+    group.forEach(j=>{
+      const cls=jobTypeColors[j.type]||'chip-planning';
+      const postedStr=j.posted?`<span class="badge badge-date">Posted ${fmtDate(j.posted)}</span>`:'';
+      html+=`<div class="proj-card" style="border-left-color:var(--red);margin-bottom:8px"><div class="proj-top"><div><div class="proj-name" style="font-size:13px">${j.title}</div><div style="font-size:11px;color:var(--t2);margin-top:2px">${j.dept} &nbsp;\xB7&nbsp; ${j.location}</div></div><div style="display:flex;gap:6px;flex-shrink:0;align-items:flex-start">${j.url?`<a href="${j.url}" target="_blank" class="btn btn-ghost btn-sm">View ↗</a>`:''}<button class="btn btn-ghost btn-sm" onclick="openJobModal(${j.id})">Edit</button><button class="del-btn" onclick="deleteJob(${j.id})">&#x2715;</button></div></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:5px"><span class="chip ${cls}">${j.type}</span>${postedStr}${j.notes?`<span class="badge badge-neutral">${j.notes}</span>`:''}</div></div>`;
+    });
+    html+='</div>';
+  });
+  c.innerHTML=html;
+}
+
+// ONBOARDING
+let onboardees=S.get('onboardees',[{id:1,name:'James Kim',role:'Data Analyst',initials:'JK',pct:65},{id:2,name:'Priya Sharma',role:'Events Coordinator',initials:'PS',pct:30}]);
+function saveOnboard(){S.set('onboardees',onboardees);updateStats();}
+function openOnboardModal(id){
+  const o=id?onboardees.find(o=>o.id===id):null;
+  const body=`<div class="form-group"><label class="form-label">Full Name</label><input class="form-control" id="m-o-name" type="text" placeholder="Full name" value="${o?o.name.replace(/"/g,'&quot;'):''}"></div><div class="form-group"><label class="form-label">Job Title</label><input class="form-control" id="m-o-role" type="text" placeholder="e.g. Data Analyst" value="${o?o.role.replace(/"/g,'&quot;'):''}"></div><div class="form-group"><label class="form-label">Progress %</label><input class="form-control" id="m-o-pct" type="number" min="0" max="100" value="${o?o.pct:0}"></div>`;
+  openModal(o?'Edit Person':'Add Person',body,()=>{
+    const name=document.getElementById('m-o-name').value.trim(),role=document.getElementById('m-o-role').value.trim(),pct=Math.min(100,Math.max(0,parseInt(document.getElementById('m-o-pct').value)||0));if(!name||!role)return;
+    if(o){o.name=name;o.role=role;o.pct=pct;o.initials=name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();}
+    else{onboardees.push({id:Date.now(),name,role,pct,initials:name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase()});addNotif(name+' added to onboarding');}
+    saveOnboard();renderOnboarding();closeModal();
+  },o?'Update':'Add Person');
+}
+function bumpO(id){const o=onboardees.find(o=>o.id===id);if(o){o.pct=Math.min(100,o.pct+15);saveOnboard();renderOnboarding();addNotif(o.name+' onboarding: '+o.pct+'%');}}
+function removeO(id){onboardees=onboardees.filter(o=>o.id!==id);saveOnboard();renderOnboarding();}
+function renderOnboarding(){
+  const c=document.getElementById('onboard-list');if(!c)return;
+  if(!onboardees.length){c.innerHTML='<div class="empty-state"><div class="empty-icon">\uD83D\uDE80</div><div class="empty-text">No active onboarding.</div></div>';updateStats();return;}
+  c.innerHTML=onboardees.map(o=>`<div class="ob-row"><div class="avatar">${o.initials}</div><div class="ob-info"><div class="ob-name">${o.name}</div><div class="ob-role">${o.role}</div><div class="ob-prog"><div class="prog-track"><div class="prog-fill" style="width:${o.pct}%"></div></div><div class="prog-pct">${o.pct}%</div><button class="btn btn-ghost" onclick="bumpO(${o.id})" style="padding:2px 8px;font-size:10px">+Step</button><button class="btn btn-ghost" onclick="openOnboardModal(${o.id})" style="padding:2px 8px;font-size:10px">Edit</button></div></div><button class="del-btn" onclick="removeO(${o.id})">&#x2715;</button></div>`).join('');
+  updateStats();
+}
+
+// DEADLINES
+let deadlines=S.get('deadlines',[{id:1,type:'benefits',name:'Open Enrollment \u2014 Health Plans 2026',date:'2026-03-15',icon:'\uD83D\uDC8A'},{id:2,type:'benefits',name:'FSA/HSA Election Deadline',date:'2026-03-20',icon:'\uD83C\uDFE5'},{id:3,type:'compliance',name:'SafeSport Certification Renewals',date:'2026-04-01',icon:'\uD83C\uDFC5'},{id:4,type:'compliance',name:'Background Check Batch \u2014 New Hires',date:'2026-03-10',icon:'\uD83D\uDCCB'}]);
+function saveDLs(){S.set('deadlines',deadlines);updateStats();}
+function daysUntil(s){const n=new Date();n.setHours(0,0,0,0);return Math.round((new Date(s+'T00:00:00')-n)/86400000);}
+function openDeadlineModal(type,id){
+  const d=id?deadlines.find(d=>d.id===id):null;
+  const body=`<div class="form-group"><label class="form-label">Deadline Name</label><input class="form-control" id="m-d-name" type="text" placeholder="e.g. Open Enrollment Deadline" value="${d?d.name.replace(/"/g,'&quot;'):''}"></div><div class="form-row"><div class="form-group"><label class="form-label">Due Date</label><input class="form-control" id="m-d-date" type="date" value="${d?d.date:''}"></div><div class="form-group" style="max-width:90px"><label class="form-label">Icon</label><input class="form-control" id="m-d-icon" type="text" placeholder="\uD83D\uDCC5" value="${d?d.icon:type==='benefits'?'\uD83D\uDC8A':'\uD83D\uDCCB'}"></div></div>`;
+  openModal(d?'Edit Deadline':'Add Deadline',body,()=>{
+    const name=document.getElementById('m-d-name').value.trim(),date=document.getElementById('m-d-date').value,icon=document.getElementById('m-d-icon').value||'\uD83D\uDCC5';if(!name||!date)return;
+    if(d){d.name=name;d.date=date;d.icon=icon;}
+    else{deadlines.push({id:Date.now(),type,name,date,icon});addNotif('Deadline added: '+name);}
+    saveDLs();renderAllDeadlines();renderOvDeadlines();closeModal();
+  },d?'Update':'Add Deadline');
+}
+function deleteDeadline(id){deadlines=deadlines.filter(d=>d.id!==id);saveDLs();renderAllDeadlines();renderOvDeadlines();}
+function dlHtml(d,showDel){const days=daysUntil(d.date),cls=days<=7?'urgent':days<=21?'moderate':'safe';return`<div class="dl-row"><div class="dl-icon-box">${d.icon}</div><div class="dl-info"><div class="dl-name">${d.name}</div><div class="dl-date">${fmtDate(d.date)}</div></div><div style="display:flex;align-items:center;gap:8px"><div class="dl-days"><div class="days-num ${cls}">${Math.max(0,days)}</div><div class="days-lbl">days</div></div>${showDel?`<button class="btn btn-ghost" onclick="openDeadlineModal('${d.type}',${d.id})" style="padding:3px 7px;font-size:10px">Edit</button><button class="del-btn" onclick="deleteDeadline(${d.id})">&#x2715;</button>`:''}</div></div>`;}
+function renderAllDeadlines(){['benefits','compliance'].forEach(type=>{const c=document.getElementById('dl-'+type);if(!c)return;const items=deadlines.filter(d=>d.type===type);c.innerHTML=items.length?items.map(d=>dlHtml(d,true)).join(''):'<div class="empty-state"><div class="empty-text">None yet.</div></div>';});}
+function renderOvDeadlines(){const c=document.getElementById('ov-deadlines');if(!c)return;const s=[...deadlines].sort((a,b)=>daysUntil(a.date)-daysUntil(b.date)).slice(0,3);c.innerHTML=s.length?s.map(d=>dlHtml(d,false)).join(''):'<div class="empty-state"><div class="empty-text">No upcoming deadlines.</div></div>';}
+function quickAddDeadline(){const name=document.getElementById('qd-name').value.trim(),date=document.getElementById('qd-date').value;if(!name||!date)return;deadlines.push({id:Date.now(),type:'compliance',name,date,icon:'\uD83D\uDCC5'});saveDLs();renderOvDeadlines();document.getElementById('qd-name').value='';document.getElementById('qd-date').value='';}
+
+// DIRECTORY
+let staff=S.get('staff',[{id:1,name:'Jessica Morales',title:'HR Administrator',dept:'Human Resources',initials:'JM'},{id:2,name:'Coach Alex Turner',title:'Head Coach',dept:'Coaching Staff',initials:'AT'},{id:3,name:'Brandon Cole',title:'GM / Sporting Director',dept:'Front Office',initials:'BC'},{id:4,name:'Lauren Kim',title:'Marketing Manager',dept:'Marketing',initials:'LK'},{id:5,name:'Tony Vasquez',title:'Strength & Conditioning',dept:'Sports Science',initials:'TV'},{id:6,name:'Rachel Santos',title:'Communications Director',dept:'Communications',initials:'RS'}]);
+function saveStaff(){S.set('staff',staff);}
+let dirSort={col:'name',asc:true};
+function openStaffModal(id){
+  const s=id?staff.find(s=>s.id===id):null;
+  const body=`<div class="form-group"><label class="form-label">Full Name</label><input class="form-control" id="m-s-name" type="text" placeholder="Full name" value="${s?s.name.replace(/"/g,'&quot;'):''}"></div><div class="form-group"><label class="form-label">Job Title</label><input class="form-control" id="m-s-title" type="text" placeholder="e.g. HR Administrator" value="${s?s.title.replace(/"/g,'&quot;'):''}"></div><div class="form-group"><label class="form-label">Department</label><input class="form-control" id="m-s-dept" type="text" placeholder="e.g. Human Resources" value="${s?s.dept.replace(/"/g,'&quot;'):''}"></div>`;
+  openModal(s?'Edit Staff Member':'Add Staff Member',body,()=>{
+    const name=document.getElementById('m-s-name').value.trim(),title=document.getElementById('m-s-title').value.trim(),dept=document.getElementById('m-s-dept').value.trim();if(!name||!title||!dept)return;
+    const initials=name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    if(s){s.name=name;s.title=title;s.dept=dept;s.initials=initials;}else{staff.push({id:Date.now(),name,title,dept,initials});}
+    saveStaff();renderDirectory();closeModal();
+  },s?'Update':'Add Member');
+}
+function sortDir(col){
+  if(dirSort.col===col)dirSort.asc=!dirSort.asc;else{dirSort.col=col;dirSort.asc=true;}
+  ['name','title','dept'].forEach(c=>{const th=document.querySelector(`[onclick="sortDir('${c}')"]`);const si=document.getElementById('sort-'+c);if(th&&si){th.classList.toggle('sorted',c===col);si.textContent=c===col?(dirSort.asc?'\u2191':'\u2193'):'\u2195';}});
+  renderDirectory();
+}
+function deleteStaff(id){staff=staff.filter(s=>s.id!==id);saveStaff();renderDirectory();}
+function renderDirectory(){
+  const q=(document.getElementById('dir-search')?.value||'').toLowerCase();
+  const tbody=document.getElementById('dir-tbody');if(!tbody)return;
+  let f=staff.filter(s=>!q||s.name.toLowerCase().includes(q)||s.title.toLowerCase().includes(q)||s.dept.toLowerCase().includes(q));
+  f.sort((a,b)=>{const av=a[dirSort.col]||'',bv=b[dirSort.col]||'';return dirSort.asc?av.localeCompare(bv):bv.localeCompare(av);});
+  if(!f.length){tbody.innerHTML='<tr><td colspan="4" style="text-align:center;padding:24px;color:var(--t3)">No results found.</td></tr>';return;}
+  tbody.innerHTML=f.map(s=>`<tr><td><div class="cell-av"><div class="avatar">${s.initials}</div><div><div class="av-name">${s.name}</div></div></div></td><td style="color:var(--t2)">${s.title}</td><td><span class="badge badge-neutral">${s.dept}</span></td><td style="text-align:right"><button class="btn btn-ghost" onclick="openStaffModal(${s.id})" style="margin-right:6px">Edit</button><button class="del-btn" onclick="deleteStaff(${s.id})">&#x2715;</button></td></tr>`).join('');
+}
+
+// PROJECTS
+const statusLabels={planning:'Planning',inprogress:'In Progress',review:'In Review',complete:'Complete'};
+let projects=S.get('projects',[{id:1,name:'Summer 2026 Internship Program',status:'planning',owner:'HR Team',target:'2026-05-01',notes:'Coordinate with Marketing and Coaching for intern placements. Post openings by April 1.'},{id:2,name:'Employee Handbook Revision',status:'inprogress',owner:'HR Administrator',target:'2026-03-31',notes:'Update remote work policy, benefits section, and code of conduct.'},{id:3,name:'Q2 Performance Review Cycle',status:'planning',owner:'HR Team',target:'2026-06-15',notes:'Set up review templates and schedule 1:1s with department heads.'},{id:4,name:'New Hire Orientation Redesign',status:'review',owner:'HR Administrator',target:'2026-04-15',notes:'Redesign first-week experience to include Toyota Stadium tour and staff mixer.'}]);
+function saveProjects(){S.set('projects',projects);}
+function openProjectModal(id){
+  const p=id?projects.find(p=>p.id===id):null;
+  const body=`<div class="form-group"><label class="form-label">Project Name</label><input class="form-control" id="m-p-name" type="text" placeholder="Project name" value="${p?p.name.replace(/"/g,'&quot;'):''}"></div><div class="form-row"><div class="form-group"><label class="form-label">Owner</label><input class="form-control" id="m-p-owner" type="text" placeholder="e.g. HR Team" value="${p?p.owner:''}"></div><div class="form-group"><label class="form-label">Target Date</label><input class="form-control" id="m-p-target" type="date" value="${p?p.target:''}"></div></div><div class="form-group"><label class="form-label">Status</label><select class="form-control" id="m-p-status">${Object.entries(statusLabels).map(([k,v])=>`<option value="${k}" ${p&&p.status===k?'selected':''}>${v}</option>`).join('')}</select></div><div class="form-group"><label class="form-label">Notes</label><textarea class="form-control" id="m-p-notes">${p?p.notes:''}</textarea></div>`;
+  openModal(p?'Edit Project':'New Project',body,()=>{
+    const name=document.getElementById('m-p-name').value.trim();if(!name)return;
+    if(p){p.name=name;p.owner=document.getElementById('m-p-owner').value;p.target=document.getElementById('m-p-target').value;p.status=document.getElementById('m-p-status').value;p.notes=document.getElementById('m-p-notes').value;}
+    else{projects.push({id:Date.now(),name,owner:document.getElementById('m-p-owner').value,target:document.getElementById('m-p-target').value,status:document.getElementById('m-p-status').value,notes:document.getElementById('m-p-notes').value});}
+    saveProjects();renderProjects();closeModal();
+  },p?'Update':'Add Project');
+}
+function setPS(id,status){const p=projects.find(p=>p.id===id);if(p){p.status=status;saveProjects();renderProjects();}}
+function deleteProject(id){projects=projects.filter(p=>p.id!==id);saveProjects();renderProjects();}
+function renderProjects(){
+  const c=document.getElementById('projects-list');if(!c)return;
+  if(!projects.length){c.innerHTML='<div class="empty-state"><div class="empty-icon">\uD83D\uDD2D</div><div class="empty-text">No projects yet.</div></div>';return;}
+  c.innerHTML=projects.map(p=>`<div class="proj-card"><div class="proj-top"><div class="proj-name">${p.name}</div><div style="display:flex;gap:6px;flex-shrink:0"><button class="btn btn-ghost" onclick="openProjectModal(${p.id})">Edit</button><button class="del-btn" onclick="deleteProject(${p.id})">&#x2715;</button></div></div><div class="proj-meta"><span class="chip chip-${p.status}">${statusLabels[p.status]}</span>${p.owner?`<span class="badge badge-neutral">\uD83D\uDC64 ${p.owner}</span>`:''} ${p.target?`<span class="badge badge-date">\uD83D\uDDD3 ${fmtDate(p.target)}</span>`:''}</div>${p.notes?`<div class="proj-notes">${p.notes}</div>`:''}<div class="proj-footer">${Object.entries(statusLabels).filter(([k])=>k!==p.status).map(([k,v])=>`<button class="btn btn-ghost" onclick="setPS(${p.id},'${k}')">\u2192 ${v}</button>`).join('')}</div></div>`).join('');
+}
+
+// STATS
+function updateStats(){
+  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+  const open=tasks.filter(t=>!t.done).length,urgent=tasks.filter(t=>!t.done&&t.priority==='high').length;
+  set('kpi-open',open);set('kpi-urgent',urgent);set('kpi-cands',jobs.length);set('kpi-onboard',onboardees.length);
+  const now=new Date(),thisMonth=deadlines.filter(d=>{const dd=new Date(d.date+'T00:00:00');return dd.getMonth()===now.getMonth()&&dd.getFullYear()===now.getFullYear();}).length;
+  set('kpi-dl',thisMonth);
+  const nb=document.getElementById('nb-tasks');if(nb){nb.textContent=open;nb.style.display=open?'':'none';}
+}
+
+// INIT
+renderTasks();renderOvTasks();renderJobs();renderOnboarding();renderAllDeadlines();renderOvDeadlines();renderDirectory();renderProjects();updateStats();
+</script>
+</body>
+</html>
